@@ -1,0 +1,206 @@
+<!-- Mobile Menu Toggle -->
+<button class="mobile-menu-toggle" id="mobile-menu-toggle">
+    <i class="fas fa-bars"></i>
+</button>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h3>ĐIỂM DANH ONLINE</h3>
+    </div>
+    <div class="menu-items" id="menu-items-container">
+        <!-- Menu items will be loaded from API -->
+        <div style="text-align: center; padding: 20px; color: #999;">
+            <i class="fas fa-spinner fa-spin"></i> Đang tải menu...
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load menu from cache or API
+    function loadMenuFromAPI() {
+        // Try to load from cache first
+        const cachedMenu = localStorage.getItem('menuCache');
+        if (cachedMenu) {
+            try {
+                const menus = JSON.parse(cachedMenu);
+                console.log(menus);
+                renderMenu(menus);
+                setActiveMenu();
+                setupMenuEventListeners();
+                console.log('Menu loaded from cache');
+                // Refresh from API in background
+                refreshMenuFromAPI();
+            } catch (e) {
+                console.error('Error parsing cached menu:', e);
+                loadMenuFromAPIServer();
+            }
+        } else {
+            loadMenuFromAPIServer();
+        }
+    }
+
+    // Load menu from API server
+    function loadMenuFromAPIServer() {
+        fetch('/api/menus')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    // Cache the menu
+                    localStorage.setItem('menuCache', JSON.stringify(data.data));
+                    renderMenu(data.data);
+                    setActiveMenu();
+                    setupMenuEventListeners();
+                    console.log('Menu loaded from API and cached');
+                } else {
+                    console.error('Failed to load menu:', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading menu:', error);
+            });
+    }
+
+    // Refresh menu from API in background (non-blocking)
+    function refreshMenuFromAPI() {
+        fetch('/api/menus')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    // Update cache silently
+                    localStorage.setItem('menuCache', JSON.stringify(data.data));
+                    console.log('Menu cache updated from API');
+                }
+            })
+            .catch(error => {
+                console.error('Error refreshing menu from API:', error);
+            });
+    }
+
+    // Render menu items
+    function renderMenu(menus) {
+        const container = document.getElementById('menu-items-container');
+        container.innerHTML = '';
+
+        menus.forEach(menu => {
+            const menuItem = document.createElement('div');
+            menuItem.className = 'menu-item permission-granted';
+            menuItem.id = `menu-${menu.name}`;
+            menuItem.setAttribute('data-permission', menu.permission);
+            menuItem.setAttribute('data-section', menu.name);
+
+            if (menu.permission === 'logout') {
+                menuItem.classList.add('logout');
+                menuItem.onclick = handleLogout;
+            } else {
+                menuItem.onclick = () => {
+                    window.location.href = menu.url;
+                };
+            }
+
+            menuItem.innerHTML = `
+                <i class="${menu.icon}"></i>
+                <span>${menu.label}</span>
+            `;
+
+            container.appendChild(menuItem);
+        });
+    }
+
+    // Set active menu based on current page
+    function setActiveMenu() {
+        const currentPath = window.location.pathname;
+        const currentHash = window.location.hash;
+
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.classList.remove('active');
+        });
+
+        // Map paths to menu names
+        const pathToMenuMap = {
+            '/dashboard.html': 'dashboard',
+            '/static/student.html': 'student',
+            '/static/attendance.html': 'checkin',
+            '/static/attendance-history.html': 'access-logs',
+            '/static/statistics.html': 'statistics',
+            '/static/users.html': 'users',
+            '/static/classes.html': 'classes',
+            '/static/admin-camera-config.html': 'camera-config',
+            '/users.html': 'users',
+            '/classes.html': 'classes',
+            '/profile.html': 'profile'
+        };
+
+        let activeMenuName = null;
+
+        // Check for direct path match first
+        for (const [path, name] of Object.entries(pathToMenuMap)) {
+            if (currentPath.includes(path)) {
+                activeMenuName = name;
+                break;
+            }
+        }
+
+        // If no match and on dashboard, check hash
+        if (!activeMenuName && (currentPath === '/' || currentPath.includes('dashboard.html'))) {
+            if (currentHash === '#student') {
+                activeMenuName = 'student';
+            } else if (currentHash === '#checkin') {
+                activeMenuName = 'checkin';
+            } else if (currentHash === '#access-logs') {
+                activeMenuName = 'access-logs';
+            } else if (currentHash === '#statistics') {
+                activeMenuName = 'statistics';
+            } else {
+                activeMenuName = 'dashboard';
+            }
+        }
+
+        if (activeMenuName) {
+            const activeItem = document.getElementById(`menu-${activeMenuName}`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+            }
+        }
+    }
+
+    // Setup menu event listeners
+    function setupMenuEventListeners() {
+        // Mobile menu toggle
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+
+        if (mobileMenuToggle && sidebar) {
+            mobileMenuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+            });
+        }
+    }
+
+    // Handle logout
+    function handleLogout() {
+        if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+            fetch('/api/logout', { method: 'POST' })
+                .then(() => {
+                    localStorage.removeItem('menuCache');
+                    window.location.href = '/login';
+                })
+                .catch(() => {
+                    localStorage.removeItem('menuCache');
+                    window.location.href = '/login';
+                });
+        }
+    }
+
+    // Load menu when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', loadMenuFromAPI);
+    } else {
+        // DOM is already loaded, call immediately
+        loadMenuFromAPI();
+    }
+
+    // Reload menu when hash changes
+    window.addEventListener('hashchange', setActiveMenu);
+</script>
+

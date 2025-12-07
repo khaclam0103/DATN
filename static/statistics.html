@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo thống kê - HỆ THỐNG ĐIỂM DANH SINH VIÊN BẰNG NHẬN DIỆN KHUÔN MẶT</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Menu Container - Loaded from menu.html -->
+        <div id="menu-container"></div>
+        <div id="loading-overlay">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Đang tải trang...</p>
+            </div>
+        </div>
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1 id="page-title">Báo cáo thống kê</h1>
+                </div>
+                <div class="current-time">
+                    <div class="date" id="current-date"></div>
+                    <div class="time" id="current-time"></div>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            <div id="reports-section-container"></div>
+        </div>
+    </div>
+
+    <!-- Status Message -->
+    <div id="statusMessage" class="status-message"></div>
+
+    <!-- Statistics Modal -->
+    <div class="modal-overlay" id="statisticsModal">
+        <div class="modal-container" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-chart-bar"></i> Báo cáo thống kê điểm danh</h3>
+                <button class="modal-close" onclick="closeStatisticsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="statisticsModalContent" style="max-height: 600px; overflow-y: auto;">
+                    <!-- Content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" onclick="exportStatistics()">
+                    <i class="fas fa-file-excel"></i> Xuất Excel
+                </button>
+                <button type="button" class="btn btn-info" onclick="printStatistics()">
+                    <i class="fas fa-print"></i> In báo cáo
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeStatisticsModal()">
+                    <i class="fas fa-times"></i> Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class Detail Modal -->
+    <div class="modal-overlay" id="classDetailModal">
+        <div class="modal-container" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h3 id="classDetailTitle"><i class="fas fa-users"></i> Chi tiết điểm danh</h3>
+                <button class="modal-close" onclick="closeClassDetailModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="classDetailContent" style="max-height: 600px; overflow-y: auto;">
+                    <!-- Content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeClassDetailModal()">
+                    <i class="fas fa-times"></i> Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        if (typeof API_BASE_URL === 'undefined') {
+            const API_BASE_URL = window.location.origin;
+        }
+
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateStr = now.toLocaleDateString('vi-VN', dateOptions);
+            const timeStr = now.toLocaleTimeString('vi-VN');
+
+            const dateEl = document.getElementById('current-date');
+            const timeEl = document.getElementById('current-time');
+
+            if (dateEl) dateEl.textContent = dateStr;
+            if (timeEl) timeEl.textContent = timeStr;
+        }
+
+        // Load menu from menu.html
+        function loadMenu() {
+            fetch('/static/menu.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('menu-container').innerHTML = html;
+                    // Execute scripts in loaded HTML
+                    const scripts = document.getElementById('menu-container').querySelectorAll('script');
+                    scripts.forEach(script => {
+                        const newScript = document.createElement('script');
+                        newScript.textContent = script.textContent;
+                        document.body.appendChild(newScript);
+                    });
+                })
+                .catch(error => console.error('Error loading menu:', error));
+        }
+
+        // Load reports section
+        function loadReportsSection() {
+            fetch('/static/reports.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('reports-section-container').innerHTML = html;
+                    // Add active class to show the section
+                    const section = document.querySelector('#reports-section-container .statistics-section');
+                    if (section) {
+                        section.classList.add('active');
+                    }
+                    // Execute scripts in loaded HTML
+                    const scripts = document.getElementById('reports-section-container').querySelectorAll('script');
+                    scripts.forEach(script => {
+                        const newScript = document.createElement('script');
+                        newScript.textContent = script.textContent;
+                        document.body.appendChild(newScript);
+                    });
+                    // Initialize statistics page after a delay to ensure DOM is ready
+                    setTimeout(() => {
+                        console.log('Calling initializeStatisticsPage from loadReportsSection...');
+                        if (typeof initializeStatisticsPage === 'function') {
+                            // Reset retry counter
+                            initializeStatisticsPageRetries = 0;
+                            initializeStatisticsPage();
+                        }
+                    }, 500);
+                })
+                .catch(error => console.error('Error loading reports section:', error));
+        }
+
+        // Load section when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOMContentLoaded event fired');
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            loadMenu();
+            // Load reports section after a delay to ensure dashboard.js is loaded
+            console.log('Scheduling loadReportsSection with 1000ms delay');
+            setTimeout(loadReportsSection, 1000);
+        });
+    </script>
+    <script src="js/permissions.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+<script>
+        // Load separate HTML sections in parallel
+        function loadSectionHTML(url, containerId) {
+            return fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById(containerId).innerHTML = html;
+                    // Execute scripts in loaded HTML
+                    const scripts = document.getElementById(containerId).querySelectorAll('script');
+                    scripts.forEach(script => {
+                        const newScript = document.createElement('script');
+                        newScript.textContent = script.textContent;
+                        document.body.appendChild(newScript);
+                    });
+                })
+                .catch(error => console.error(`Error loading ${url}:`, error));
+        }
+
+        // Hide loading overlay
+        function hideLoadingOverlay() {
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Load sections when DOM is ready - ALL IN PARALLEL
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load menu, students, access-logs, and reports in parallel
+            Promise.all([
+                loadSectionHTML('/static/menu.html', 'menu-container'),
+                loadSectionHTML('/static/students.html', 'student-section-container'),
+                loadSectionHTML('/static/access-logs.html', 'access-logs-section-container'),
+                loadSectionHTML('/static/reports.html', 'reports-section-container')
+            ])
+            .then(() => {
+                // Hide loading overlay after menu is loaded
+                hideLoadingOverlay();
+                console.log('All sections loaded successfully');
+            })
+            .catch(error => {
+                console.error('Error loading sections:', error);
+                // Hide overlay even if there's an error
+                hideLoadingOverlay();
+            });
+        });
+    </script>
+</html>
+

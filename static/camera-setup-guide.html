@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hướng dẫn cấu hình Camera IP/RTSP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .guide-section {
+            margin-bottom: 30px;
+        }
+        .code-block {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .example-box {
+            background: #e9ecef;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .step-number {
+            background: #007bff;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1><i class="fas fa-video"></i> Hướng dẫn cấu hình Camera IP/RTSP</h1>
+                    <div>
+                        <a href="camera-config.html" class="btn btn-primary me-2">
+                            <i class="fas fa-cog"></i> Cấu hình Camera
+                        </a>
+                        <a href="attendance-public.html" class="btn btn-success">
+                            <i class="fas fa-camera"></i> Trang điểm danh
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tổng quan -->
+        <div class="guide-section">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3><i class="fas fa-info-circle"></i> Tổng quan</h3>
+                </div>
+                <div class="card-body">
+                    <p>Hệ thống điểm danh hiện đã hỗ trợ sử dụng camera IP/RTSP thay vì webcam thông thường. Khi bạn cấu hình camera IP trong config, trang điểm danh sẽ tự động sử dụng camera đó.</p>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-lightbulb"></i> 
+                        <strong>Lưu ý:</strong> Camera IP/RTSP cho phép đặt camera ở vị trí xa và có chất lượng hình ảnh tốt hơn webcam thông thường.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cách cấu hình -->
+        <div class="guide-section">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h3><i class="fas fa-cogs"></i> Cách cấu hình Camera IP/RTSP</h3>
+                </div>
+                <div class="card-body">
+                    <h5><span class="step-number">1</span>Thông qua giao diện web (Khuyến nghị)</h5>
+                    <ul>
+                        <li>Truy cập <a href="camera-config.html" target="_blank">trang cấu hình camera</a></li>
+                        <li>Điền thông tin camera: tên, URL, mô tả</li>
+                        <li>Click "Test Kết Nối" để kiểm tra</li>
+                        <li>Click "Thêm Camera" để lưu</li>
+                        <li>Camera sẽ tự động được sử dụng cho điểm danh</li>
+                    </ul>
+
+                    <h5 class="mt-4"><span class="step-number">2</span>Cấu hình trực tiếp trong file</h5>
+                    <p>Mở file <code>db_config.py</code> và thêm camera vào section <code>user_cameras</code>:</p>
+                    
+                    <div class="code-block">
+                        <pre><code>'user_cameras': {
+    'my_camera': {
+        'source': 'rtsp://username:password@192.168.1.100:554/stream1',
+        'description': 'Camera phòng điểm danh',
+        'enabled': True
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Định dạng URL -->
+        <div class="guide-section">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h3><i class="fas fa-link"></i> Định dạng URL Camera</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h5>RTSP Camera</h5>
+                            <div class="example-box">
+                                <strong>Định dạng:</strong><br>
+                                <code>rtsp://username:password@ip:port/stream_path</code>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h5>HTTP/MJPEG Camera</h5>
+                            <div class="example-box">
+                                <strong>Định dạng:</strong><br>
+                                <code>http://ip:port/video_path</code>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h5>USB Camera</h5>
+                            <div class="example-box">
+                                <strong>Định dạng:</strong><br>
+                                <code>0, 1, 2, 3...</code><br>
+                                <small>(số thứ tự camera)</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="mt-4">Ví dụ cho các thương hiệu phổ biến:</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="example-box">
+                                <strong>Hikvision:</strong><br>
+                                <code>rtsp://admin:password@192.168.1.100:554/Streaming/Channels/101</code>
+                            </div>
+                            <div class="example-box">
+                                <strong>Dahua:</strong><br>
+                                <code>rtsp://admin:password@192.168.1.100:554/cam/realmonitor?channel=1&subtype=0</code>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="example-box">
+                                <strong>Axis:</strong><br>
+                                <code>rtsp://root:password@192.168.1.100/axis-media/media.amp</code>
+                            </div>
+                            <div class="example-box">
+                                <strong>Generic MJPEG:</strong><br>
+                                <code>http://192.168.1.100:8080/video</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cách hoạt động -->
+        <div class="guide-section">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h3><i class="fas fa-play-circle"></i> Cách hệ thống hoạt động</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-check-circle text-success"></i> Khi có camera IP được cấu hình:</h5>
+                            <ul>
+                                <li>Hệ thống tự động phát hiện camera IP đầu tiên được kích hoạt</li>
+                                <li>Trang điểm danh sẽ sử dụng camera IP thay vì webcam</li>
+                                <li>Stream video được hiển thị trực tiếp từ camera IP</li>
+                                <li>Nhận diện khuôn mặt hoạt động bình thường</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-exclamation-triangle text-warning"></i> Khi không có camera IP:</h5>
+                            <ul>
+                                <li>Hệ thống tự động fallback về webcam</li>
+                                <li>Sử dụng camera USB mặc định (index 0)</li>
+                                <li>Hoạt động như trước đây</li>
+                                <li>Không cần cấu hình gì thêm</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="guide-section">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h3><i class="fas fa-tools"></i> Xử lý sự cố</h3>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="troubleshootingAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse1">
+                                    Camera không kết nối được
+                                </button>
+                            </h2>
+                            <div id="collapse1" class="accordion-collapse collapse show" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <ul>
+                                        <li>Kiểm tra URL camera có đúng định dạng không</li>
+                                        <li>Ping đến IP camera để kiểm tra kết nối mạng</li>
+                                        <li>Đảm bảo username/password đúng</li>
+                                        <li>Kiểm tra port không bị firewall chặn</li>
+                                        <li>Thử truy cập camera qua trình duyệt trước</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2">
+                                    Camera kết nối nhưng không có hình ảnh
+                                </button>
+                            </h2>
+                            <div id="collapse2" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <ul>
+                                        <li>Kiểm tra stream path có đúng không</li>
+                                        <li>Thử protocol khác (TCP thay vì UDP)</li>
+                                        <li>Kiểm tra codec camera có được hỗ trợ không</li>
+                                        <li>Giảm độ phân giải camera</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse3">
+                                    Hình ảnh bị lag hoặc chậm
+                                </button>
+                            </h2>
+                            <div id="collapse3" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <ul>
+                                        <li>Kiểm tra băng thông mạng</li>
+                                        <li>Giảm FPS camera</li>
+                                        <li>Giảm độ phân giải</li>
+                                        <li>Sử dụng TCP thay vì UDP</li>
+                                        <li>Đặt camera gần router hơn</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảo mật -->
+        <div class="guide-section">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h3><i class="fas fa-shield-alt"></i> Khuyến nghị bảo mật</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Bảo mật Camera:</h5>
+                            <ul>
+                                <li>Đổi mật khẩu mặc định của camera</li>
+                                <li>Sử dụng mật khẩu mạnh</li>
+                                <li>Cập nhật firmware thường xuyên</li>
+                                <li>Tắt các dịch vụ không cần thiết</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Bảo mật Mạng:</h5>
+                            <ul>
+                                <li>Đặt camera trong VLAN riêng</li>
+                                <li>Cấu hình firewall hạn chế truy cập</li>
+                                <li>Sử dụng VPN khi truy cập từ xa</li>
+                                <li>Giám sát traffic mạng</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cấu hình Camera IP/RTSP - Hệ thống điểm danh</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .camera-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+        .camera-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-connected { background: #d4edda; color: #155724; }
+        .status-disconnected { background: #f8d7da; color: #721c24; }
+        .status-testing { background: #fff3cd; color: #856404; }
+        .example-box {
+            background: #e9ecef;
+            border-left: 4px solid #007bff;
+            padding: 10px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-video"></i> Cấu hình Camera IP/RTSP</h2>
+                    <a href="dashboard.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Quay lại Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Form thêm camera mới -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-plus"></i> Thêm Camera Mới</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="addCameraForm">
+                            <div class="mb-3">
+                                <label for="cameraName" class="form-label">Tên Camera *</label>
+                                <input type="text" class="form-control" id="cameraName" required 
+                                       placeholder="Ví dụ: camera_phong_diem_danh">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="cameraSource" class="form-label">Nguồn Camera *</label>
+                                <input type="text" class="form-control" id="cameraSource" required 
+                                       placeholder="rtsp://username:password@192.168.1.100:554/stream1">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="cameraDescription" class="form-label">Mô tả</label>
+                                <input type="text" class="form-control" id="cameraDescription" 
+                                       placeholder="Camera phòng điểm danh tầng 1">
+                            </div>
+                            
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="cameraEnabled" checked>
+                                <label class="form-check-label" for="cameraEnabled">
+                                    Kích hoạt camera
+                                </label>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-warning" onclick="testCamera()">
+                                    <i class="fas fa-plug"></i> Test Kết Nối
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Thêm Camera
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Hướng dẫn -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6><i class="fas fa-info-circle"></i> Hướng dẫn định dạng URL</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="example-box">
+                            <strong>RTSP Camera:</strong><br>
+                            <code>rtsp://username:password@ip:port/stream_path</code>
+                        </div>
+                        <div class="example-box">
+                            <strong>HTTP/MJPEG Camera:</strong><br>
+                            <code>http://ip:port/video_path</code>
+                        </div>
+                        <div class="example-box">
+                            <strong>USB Camera:</strong><br>
+                            <code>0, 1, 2, 3...</code> (số thứ tự camera)
+                        </div>
+                        
+                        <h6 class="mt-3">Ví dụ thương hiệu phổ biến:</h6>
+                        <ul class="small">
+                            <li><strong>Hikvision:</strong> rtsp://admin:password@192.168.1.100:554/Streaming/Channels/101</li>
+                            <li><strong>Dahua:</strong> rtsp://admin:password@192.168.1.100:554/cam/realmonitor?channel=1&subtype=0</li>
+                            <li><strong>Axis:</strong> rtsp://root:password@192.168.1.100/axis-media/media.amp</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách camera -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between">
+                        <h5><i class="fas fa-list"></i> Danh sách Camera</h5>
+                        <button class="btn btn-sm btn-outline-primary" onclick="loadCameras()">
+                            <i class="fas fa-sync"></i> Làm mới
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="cameraList">
+                            <div class="text-center">
+                                <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast thông báo -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toast" class="toast" role="alert">
+            <div class="toast-header">
+                <strong class="me-auto">Thông báo</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Hiển thị thông báo
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.className = `toast ${type === 'error' ? 'bg-danger text-white' : type === 'success' ? 'bg-success text-white' : 'bg-info text-white'}`;
+            
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.show();
+        }
+
+        // Test kết nối camera
+        async function testCamera() {
+            const source = document.getElementById('cameraSource').value;
+            if (!source) {
+                showToast('Vui lòng nhập nguồn camera', 'error');
+                return;
+            }
+
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang test...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/cameras/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ camera_source: source })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast(`✅ ${result.message}`, 'success');
+                } else {
+                    showToast(`❌ ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showToast(`❌ Lỗi: ${error.message}`, 'error');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // Thêm camera mới
+        document.getElementById('addCameraForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                camera_name: document.getElementById('cameraName').value,
+                camera_source: document.getElementById('cameraSource').value,
+                description: document.getElementById('cameraDescription').value,
+                enabled: document.getElementById('cameraEnabled').checked
+            };
+
+            try {
+                const response = await fetch('/api/cameras/user/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('✅ Thêm camera thành công', 'success');
+                    document.getElementById('addCameraForm').reset();
+                    document.getElementById('cameraEnabled').checked = true;
+                    loadCameras();
+                } else {
+                    showToast(`❌ ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showToast(`❌ Lỗi: ${error.message}`, 'error');
+            }
+        });
+
+        // Tải danh sách camera
+        async function loadCameras() {
+            try {
+                const response = await fetch('/api/cameras/available');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayCameras(result.cameras);
+                } else {
+                    document.getElementById('cameraList').innerHTML = 
+                        '<div class="alert alert-danger">Không thể tải danh sách camera</div>';
+                }
+            } catch (error) {
+                document.getElementById('cameraList').innerHTML = 
+                    '<div class="alert alert-danger">Lỗi kết nối</div>';
+            }
+        }
+
+        // Hiển thị danh sách camera
+        function displayCameras(cameras) {
+            const container = document.getElementById('cameraList');
+            
+            if (cameras.length === 0) {
+                container.innerHTML = '<div class="text-muted text-center">Chưa có camera nào</div>';
+                return;
+            }
+
+            let html = '';
+            cameras.forEach(camera => {
+                const statusClass = camera.enabled !== false ? 'status-connected' : 'status-disconnected';
+                const statusText = camera.enabled !== false ? 'Kích hoạt' : 'Tắt';
+                
+                html += `
+                    <div class="camera-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${camera.name}</h6>
+                                <small class="text-muted">${camera.description || 'Không có mô tả'}</small><br>
+                                <small class="text-muted">Nguồn: ${camera.source}</small><br>
+                                <span class="camera-status ${statusClass}">${statusText}</span>
+                            </div>
+                            <div class="btn-group-vertical btn-group-sm">
+                                <button class="btn btn-outline-primary btn-sm" onclick="connectCamera('${camera.name}')">
+                                    <i class="fas fa-plug"></i>
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm" onclick="removeCamera('${camera.name}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Kết nối camera
+        async function connectCamera(cameraName) {
+            try {
+                const response = await fetch('/api/cameras/connect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ camera_name: cameraName })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast(`✅ Đã kết nối camera ${cameraName}`, 'success');
+                } else {
+                    showToast(`❌ ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showToast(`❌ Lỗi: ${error.message}`, 'error');
+            }
+        }
+
+        // Xóa camera
+        async function removeCamera(cameraName) {
+            if (!confirm(`Bạn có chắc muốn xóa camera "${cameraName}"?`)) return;
+
+            try {
+                const response = await fetch('/api/cameras/user/remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ camera_name: cameraName })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast(`✅ Đã xóa camera ${cameraName}`, 'success');
+                    loadCameras();
+                } else {
+                    showToast(`❌ ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showToast(`❌ Lỗi: ${error.message}`, 'error');
+            }
+        }
+
+        // Tải danh sách camera khi trang load
+        document.addEventListener('DOMContentLoaded', loadCameras);
+    </script>
+</body>
+</html>

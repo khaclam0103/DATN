@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sinh viên - HỆ THỐNG ĐIỂM DANH SINH VIÊN BẰNG NHẬN DIỆN KHUÔN MẶT</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Đang tải trang...</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Menu Container - Loaded from menu.html -->
+        <div id="menu-container"></div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1 id="page-title">Quản lý sinh viên</h1>
+                </div>
+                <div class="current-time">
+                    <div class="date" id="current-date"></div>
+                    <div class="time" id="current-time"></div>
+                </div>
+            </div>
+
+            <!-- Student Management Section -->
+            <div id="student-section-container"></div>
+        </div>
+    </div>
+
+    <!-- Status Message -->
+    <div id="statusMessage" class="status-message"></div>
+
+    <!-- Student Modal -->
+    <div class="modal-overlay" id="studentModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modalTitle">Thêm sinh viên mới</h3>
+                <button class="modal-close" onclick="closeStudentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="studentForm">
+                    <input type="hidden" id="studentId" name="id">
+
+                    <!-- Thông tin sinh viên -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fas fa-user"></i>
+                            Thông tin sinh viên <span id="number_sv"></span>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentCode">
+                                    Mã sinh viên <span class="required-badge">Bắt buộc</span>
+                                </label>
+                                <input type="text" id="studentCode" name="student_code" class="form-control" required placeholder="VD: SV001">
+                            </div>
+                            <div class="form-group">
+                                <label for="fullName">
+                                    Họ và tên <span class="required-badge">Bắt buộc</span>
+                                </label>
+                                <input type="text" id="fullName" name="full_name" class="form-control" required placeholder="VD: Nguyễn Văn A">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="className">Lớp học</label>
+                                <select id="className" name="class_name" class="form-control">
+                                    <option value="">Chọn lớp học</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chụp ảnh khuôn mặt -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fas fa-camera"></i>
+                            Ảnh khuôn mặt
+                        </div>
+                        <div class="camera-section">
+                            <div class="camera-controls">
+                                <button type="button" class="btn btn-primary" id="startCameraBtn" onclick="startCamera()">
+                                    <i class="fas fa-camera"></i> Bật camera
+                                </button>
+                                <button type="button" class="btn btn-success" id="captureBtn" onclick="captureImage()" style="display: none;">
+                                    <i class="fas fa-camera-retro"></i> Chụp ảnh
+                                </button>
+                                <button type="button" class="btn btn-danger" id="stopCameraBtn" onclick="stopCamera()" style="display: none;">
+                                    <i class="fas fa-stop"></i> Tắt camera
+                                </button>
+                                <button type="button" class="btn btn-info" id="selectImageBtn" onclick="selectImages()">
+                                    <i class="fas fa-folder-open"></i> Chọn ảnh
+                                </button>
+                                <input type="file" id="imageFileInput" accept="image/*" multiple style="display: none;" onchange="handleImageFiles(event)">
+                            </div>
+                            <div class="camera-preview">
+                                <video id="cameraVideo" autoplay style="display: none; width: 100%; max-width: 400px; border-radius: 8px;"></video>
+                                <canvas id="captureCanvas" style="display: none;"></canvas>
+                            </div>
+                            <div class="captured-images" id="capturedImages">
+                                <!-- Ảnh đã chụp hoặc chọn sẽ hiển thị ở đây -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quản lý ảnh đã upload (chỉ hiển thị khi sửa) -->
+                    <div class="form-section" id="existingImagesSection" style="display: none;">
+                        <div class="form-section-title">
+                            <i class="fas fa-images"></i>
+                            Ảnh đã upload
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <button type="button" class="btn btn-info" onclick="selectImagesForManagement()">
+                                <i class="fas fa-folder-open"></i> Thêm ảnh từ máy tính
+                            </button>
+                            <input type="file" id="imageManagementFileInput" accept="image/*" multiple style="display: none;" onchange="handleImageManagementFiles(event)">
+                        </div>
+                        <div class="image-grid" id="imageGrid">
+                            <!-- Ảnh đã upload sẽ hiển thị ở đây -->
+                        </div>
+                    </div>
+
+                    <!-- Nút hành động -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeStudentModal()">
+                            <i class="fas fa-times"></i> Hủy
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Lưu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Image Management Modal -->
+    <div class="modal-overlay" id="imageManagementModal">
+        <div class="modal-container" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-images"></i> Quản lý ảnh sinh viên</h3>
+                <button class="modal-close" onclick="closeImageManagementModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="student-info-banner" id="imageStudentInfo">
+                    <!-- Thông tin sinh viên sẽ được load vào đây -->
+                </div>
+
+                <div class="image-upload-section">
+                    <button type="button" class="btn btn-primary" onclick="selectImagesForManagement()">
+                        <i class="fas fa-folder-open"></i> Chọn ảnh
+                    </button>
+                    <input type="file" id="imageManagementFileInput" accept="image/*" multiple style="display: none;" onchange="handleImageManagementFiles(event)">
+                </div>
+
+                <div class="image-grid" id="imageGrid">
+                    <div class="loading-message">
+                        <i class="fas fa-spinner fa-spin"></i> Đang tải ảnh...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeImageManagementModal()">
+                    <i class="fas fa-times"></i> Đóng
+                </button>
+                <button type="button" class="btn btn-primary" onclick="openStudentModalFromImages()">
+                    <i class="fas fa-edit"></i> Sửa thông tin
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Training Modal -->
+    <div class="modal-overlay" id="trainingModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fas fa-brain"></i> Training Dữ Liệu Khuôn Mặt</h3>
+                <button class="modal-close" onclick="closeTrainingModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: left; margin: 20px 0;">
+                    <p><strong>Bạn có chắc chắn muốn bắt đầu training dữ liệu khuôn mặt cho tất cả sinh viên?</strong></p>
+
+                    <div style="margin: 15px 0;">
+                        <h4><i class="fas fa-info-circle"></i> Quá trình training sẽ:</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>Xử lý tất cả ảnh trong thư mục datasets/new_persons</li>
+                            <li>Phát hiện và trích xuất đặc trưng khuôn mặt</li>
+                            <li>Cập nhật cơ sở dữ liệu nhận diện</li>
+                            <li>Di chuyển dữ liệu đã xử lý vào thư mục backup</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin: 15px 0;">
+                        <strong><i class="fas fa-exclamation-triangle"></i> Lưu ý:</strong>
+                        <br>• Quá trình có thể mất vài phút tùy thuộc vào số lượng ảnh cần xử lý
+                        <br>• Không tắt trình duyệt trong quá trình training
+                        <br>• Hệ thống sẽ tự động cập nhật sau khi hoàn thành
+                    </div>
+                </div>
+
+                <div id="trainingStatus" style="display: none; margin: 20px 0; padding: 15px; background: #e3f2fd; border-radius: 8px; text-align: center;">
+                    <i class="fas fa-spinner fa-spin" style="color: #1976d2; font-size: 1.5em;"></i>
+                    <div style="margin-top: 10px; color: #1976d2; font-weight: 600;">
+                        <span id="trainingStatusText">Đang khởi tạo training...</span>
+                    </div>
+                    <div style="margin-top: 5px; color: #666; font-size: 0.9em;">
+                        Vui lòng chờ trong giây lát...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelTrainingBtn" onclick="closeTrainingModal()">
+                    <i class="fas fa-times"></i> Hủy
+                </button>
+                <button type="button" class="btn btn-warning" id="confirmTrainingBtn" onclick="confirmTraining()" style="background: #ffc107; border-color: #ffc107; color: #212529; font-weight: 600;">
+                    <i class="fas fa-brain"></i> Bắt đầu Training Tất Cả
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Individual Training Modal -->
+    <div class="modal-overlay" id="individualTrainingModal">
+        <div class="modal-container" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-brain"></i> Training sinh viên</h3>
+                <button class="modal-close" onclick="closeIndividualTrainingModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="individualTrainingInfo">
+                    <!-- Thông tin sinh viên sẽ được thêm vào đây -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelIndividualTrainingBtn" onclick="closeIndividualTrainingModal()">
+                    <i class="fas fa-times"></i> Hủy
+                </button>
+                <button type="button" class="btn btn-primary" id="confirmIndividualTrainingBtn" onclick="confirmIndividualTraining()">
+                    <i class="fas fa-play"></i> Bắt đầu Training
+                </button>
+            </div>
+            <div id="individualTrainingStatus" style="display: none; text-align: center; padding: 20px; margin-top: 15px;">
+                <!-- Status message sẽ được thêm vào đây -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        if (typeof API_BASE_URL === 'undefined') {
+            const API_BASE_URL = window.location.origin;
+        }
+
+        // Set current section for standalone page
+        if (typeof currentSection === 'undefined') {
+            window.currentSection = 'student';
+        } else {
+            window.currentSection = 'student';
+        }
+
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateStr = now.toLocaleDateString('vi-VN', dateOptions);
+            const timeStr = now.toLocaleTimeString('vi-VN');
+
+            const dateEl = document.getElementById('current-date');
+            const timeEl = document.getElementById('current-time');
+
+            if (dateEl) dateEl.textContent = dateStr;
+            if (timeEl) timeEl.textContent = timeStr;
+        }
+
+        // Load menu from menu.html
+        function loadMenu() {
+            fetch('/static/menu.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('menu-container').innerHTML = html;
+                    // Execute scripts in loaded HTML
+                    const scripts = document.getElementById('menu-container').querySelectorAll('script');
+                    scripts.forEach(script => {
+                        const newScript = document.createElement('script');
+                        newScript.textContent = script.textContent;
+                        document.body.appendChild(newScript);
+                    });
+                })
+                .catch(error => console.error('Error loading menu:', error));
+        }
+
+        // Load student section
+        function loadStudentSection() {
+            fetch('/static/students.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('student-section-container').innerHTML = html;
+                    // Add active class to show the section
+                    const section = document.querySelector('#student-section-container .student-section');
+                    if (section) {
+                        section.classList.add('active');
+                    }
+                    // Execute scripts in loaded HTML
+                    const scripts = document.getElementById('student-section-container').querySelectorAll('script');
+                    scripts.forEach(script => {
+                        const newScript = document.createElement('script');
+                        newScript.textContent = script.textContent;
+                        document.body.appendChild(newScript);
+                    });
+                    // Load student data
+                    if (typeof loadStudents === 'function') {
+                        loadStudents();
+                    }
+                })
+                .catch(error => console.error('Error loading student section:', error));
+        }
+
+        // Hide loading overlay
+        function hideLoadingOverlay() {
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Load section when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            loadMenu();
+            loadStudentSection();
+            // Hide loading overlay after a short delay
+            setTimeout(hideLoadingOverlay, 500);
+        });
+    </script>
+    <script src="js/permissions.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>
+

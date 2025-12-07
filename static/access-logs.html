@@ -1,0 +1,64 @@
+<!-- Access Logs Section -->
+<div class="access-logs-section" id="access-logs-section">
+    <div class="card">
+        <div class="card-header">
+            <h2>Lịch sử điểm danh</h2>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="exportAttendanceToExcel()">
+                    <i class="fas fa-file-excel"></i> Xuất Excel
+                </button>
+                <button class="btn btn-info" onclick="printAttendanceTable()">
+                    <i class="fas fa-print"></i> In
+                </button>
+                <button class="btn btn-primary" onclick="refreshAccessLogs()">
+                    <i class="fas fa-sync-alt"></i> Làm mới
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="filters-section" style="padding: 20px; background: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+            <div class="row" style="display: flex; gap: 15px; align-items: end; flex-wrap: wrap;">
+                <div class="filter-group">
+                    <label for="date-from">Từ ngày:</label>
+                    <input type="date" id="date-from" class="form-control" style="width: 150px;">
+                </div>
+                <div class="filter-group">
+                    <label for="date-to">Đến ngày:</label>
+                    <input type="date" id="date-to" class="form-control" style="width: 150px;">
+                </div>
+                <div class="filter-group">
+                    <label for="attendance-search">Tìm kiếm:</label>
+                    <input type="text" id="attendance-search" class="form-control" placeholder="Tên, lớp, mã SV..." style="width: 200px;">
+                </div>
+                <div class="filter-group">
+                    <button class="btn btn-primary" onclick="filterAttendance()">
+                        <i class="fas fa-search"></i> Lọc
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table" id="access-logs-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Thời gian</th>
+                        <th>Mã SV</th>
+                        <th>Họ tên</th>
+                        <th>Lớp</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody id="access-logs-tbody">
+                    <tr>
+                        <td colspan="6" class="loading-message">
+                            <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

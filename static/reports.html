@@ -1,0 +1,46 @@
+<!-- Statistics Section -->
+<div class="statistics-section" id="statistics-section">
+    <div class="card">
+        <div class="card-header">
+            <h2>Báo cáo thống kê điểm danh</h2>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="exportStatisticsMainToExcel()">
+                    <i class="fas fa-file-excel"></i> Xuất Excel
+                </button>
+                <button class="btn btn-info" onclick="printStatisticsMain()">
+                    <i class="fas fa-print"></i> In báo cáo
+                </button>
+                <button class="btn btn-primary" onclick="refreshStatistics()">
+                    <i class="fas fa-sync-alt"></i> Làm mới
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="filters-section" style="padding: 20px; background: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+            <div class="row" style="display: flex; gap: 15px; align-items: end; flex-wrap: wrap;">
+                <div class="filter-group">
+                    <label for="stats-date-from-main">Từ ngày:</label>
+                    <input type="date" id="stats-date-from-main" class="form-control" style="width: 150px;">
+                </div>
+                <div class="filter-group">
+                    <label for="stats-date-to-main">Đến ngày:</label>
+                    <input type="date" id="stats-date-to-main" class="form-control" style="width: 150px;">
+                </div>
+                <div class="filter-group">
+                    <button class="btn btn-primary" onclick="generateStatisticsMain()">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Content -->
+        <div id="statisticsMainContent" style="padding: 20px;">
+            <div class="loading-message" style="text-align: center; padding: 40px;">
+                <i class="fas fa-search"></i> Chọn khoảng thời gian và nhấn "Tìm kiếm" để xem thống kê
+            </div>
+        </div>
+    </div>
+</div>
+

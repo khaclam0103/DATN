@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điểm danh sinh viên - HỆ THỐNG ĐIỂM DANH SINH VIÊN BẰNG NHẬN DIỆN KHUÔN MẶT</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="container">
+        <!-- Menu Container - Loaded from menu.html -->
+        <div id="menu-container"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <h1>Điểm danh sinh viên</h1>
+                    <div class="date-time">
+                        <span id="current-date">Thứ Hai, 20 tháng 10, 2025</span>
+                        <span id="current-time">13:00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Checkin Section Container -->
+            <div id="checkin-section-container"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        if (typeof API_BASE_URL === 'undefined') {
+            const API_BASE_URL = window.location.origin;
+        }
+
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateStr = now.toLocaleDateString('vi-VN', options);
+            const timeStr = now.toLocaleTimeString('vi-VN');
+            
+            const dateEl = document.getElementById('current-date');
+            const timeEl = document.getElementById('current-time');
+            
+            if (dateEl) dateEl.textContent = dateStr;
+            if (timeEl) timeEl.textContent = timeStr;
+        }
+
+        // Load menu from menu.html
+        function loadMenu() {
+            fetch('/static/menu.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('menu-container').innerHTML = html;
+                    // Execute scripts in loaded HTML
+                    const scripts = document.getElementById('menu-container').querySelectorAll('script');
+                    scripts.forEach(script => {
+                        const newScript = document.createElement('script');
+                        newScript.textContent = script.textContent;
+                        document.body.appendChild(newScript);
+                    });
+                })
+                .catch(error => console.error('Error loading menu:', error));
+        }
+
+        // Load checkin section
+        function loadCheckinSection() {
+            fetch('/static/checkin.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('checkin-section-container').innerHTML = html;
+                    // Add active class to show the section
+                    const section = document.querySelector('#checkin-section-container .checkin-section');
+                    if (section) {
+                        section.classList.add('active');
+                    }
+                    // Execute scripts in loaded HTML
+                    const scripts = document.getElementById('checkin-section-container').querySelectorAll('script');
+                    scripts.forEach(script => {
+                        const newScript = document.createElement('script');
+                        newScript.textContent = script.textContent;
+                        document.body.appendChild(newScript);
+                    });
+                })
+                .catch(error => console.error('Error loading checkin section:', error));
+        }
+
+        // Load section when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            loadMenu();
+            loadCheckinSection();
+        });
+    </script>
+    <script src="js/permissions.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>
+

@@ -1,0 +1,91 @@
+<!-- Check-in/Check-out Section -->
+<div class="checkin-section" id="checkin-section">
+    <div class="attendance-header">
+        <h2><i class="fas fa-user-check"></i> Điểm danh tự động</h2>
+        <div class="header-controls">
+            <button class="btn btn-warning" onclick="resetAttendance()">
+                <i class="fas fa-redo"></i> Reset
+            </button>
+            <button class="btn btn-success" onclick="exportAttendance()">
+                <i class="fas fa-file-export"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Cấu hình thời gian -->
+    <div class="config-section">
+        <label for="attendanceInterval">
+            <i class="fas fa-clock"></i> Khoảng cách ghi nhận (giây):
+        </label>
+        <input type="number" id="attendanceInterval" value="120" min="30" max="600" class="form-control" style="width: 100px; display: inline-block;">
+        <small style="color: #666; margin-left: 10px;">Thời gian chờ giữa 2 lần điểm danh cho cùng 1 sinh viên (mặc định 120 giây = 2 phút)</small>
+    </div>
+
+    <!-- Camera và thông tin sinh viên -->
+    <div class="recognition-container">
+        <!-- Camera Section -->
+        <div class="camera-section">
+            <div class="camera-wrapper">
+                <video id="recognitionVideo" autoplay muted></video>
+                <canvas id="recognitionCanvas" style="display: none;"></canvas>
+                <div class="camera-status-overlay">
+                    <span class="status-badge active">
+                        <i class="fas fa-circle"></i> Camera đang hoạt động
+                    </span>
+                </div>
+                <!-- Overlay hiển thị tên sinh viên (nhiều người) -->
+                <div id="studentNamesOverlay" class="student-names-overlay">
+                    <!-- Tên sinh viên sẽ được thêm động vào đây -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Info Section -->
+        <div class="student-info-section">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user"></i> Thông tin sinh viên</h3>
+                </div>
+                <div id="student-info-display" class="student-info-empty">
+                    <div class="empty-message">
+                        <i class="fas fa-user-slash"></i>
+                        <p>Chưa có sinh viên được nhận diện</p>
+                        <small>Hệ thống đang chờ nhận diện khuôn mặt</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách điểm danh -->
+    <div class="attendance-table-section">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-list-check"></i> Danh sách điểm danh</h3>
+                <span class="count-badge" id="attendedCount">0</span>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table" id="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã SV</th>
+                            <th>Họ tên</th>
+                            <th>Lớp</th>
+                            <th>Thời gian</th>
+                            <th>Ảnh điểm danh</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                        <tr>
+                            <td colspan="6" class="loading-message">
+                                <i class="fas fa-user-check"></i> Chưa có sinh viên điểm danh
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

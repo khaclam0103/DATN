@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông Tin Thành Viên - HỆ THỐNG ĐIỂM DANH SINH VIÊN</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/profile.css">
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Đang tải menu...</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Menu Container - Loaded from menu.html -->
+        <div id="menu-container"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1 id="page-title">Thông Tin Thành Viên</h1>
+                </div>
+                <div class="current-time">
+                    <div class="date" id="current-date"></div>
+                    <div class="time" id="current-time"></div>
+                </div>
+            </div>
+
+            <!-- Profile Content -->
+            <div class="profile-content">
+                <div class="profile-container">
+                    <!-- Profile Header -->
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="profile-header-info">
+                            <h2 id="profile-name">Đang tải...</h2>
+                            <p id="profile-username" class="profile-username">@username</p>
+                            <p id="profile-role" class="profile-role">Quản trị viên</p>
+                        </div>
+                    </div>
+
+                    <!-- Profile Tabs -->
+                    <div class="profile-tabs">
+                        <button class="tab-btn active" data-tab="info">
+                            <i class="fas fa-info-circle"></i> Thông Tin Cá Nhân
+                        </button>
+                        <button class="tab-btn" data-tab="security">
+                            <i class="fas fa-lock"></i> Bảo Mật
+                        </button>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content">
+                        <!-- Info Tab -->
+                        <div class="tab-pane active" id="info-tab">
+                            <div class="info-section">
+                                <h3><i class="fas fa-user"></i> Thông Tin Cá Nhân</h3>
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <label>Tên đăng nhập:</label>
+                                        <p id="info-username">-</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Họ và tên:</label>
+                                        <p id="info-fullname">-</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Email:</label>
+                                        <p id="info-email">-</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Số điện thoại:</label>
+                                        <p id="info-phone">-</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Vai trò:</label>
+                                        <p id="info-role">-</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Trạng thái:</label>
+                                        <p id="info-status">-</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary" onclick="openEditModal()">
+                                    <i class="fas fa-edit"></i> Chỉnh Sửa Thông Tin
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Security Tab -->
+                        <div class="tab-pane" id="security-tab">
+                            <div class="security-section">
+                                <h3><i class="fas fa-lock"></i> Bảo Mật Tài Khoản</h3>
+                                <div class="security-item">
+                                    <div class="security-info">
+                                        <h4>Đổi Mật Khẩu</h4>
+                                        <p>Cập nhật mật khẩu của bạn để bảo vệ tài khoản</p>
+                                    </div>
+                                    <button class="btn btn-warning" onclick="openChangePasswordModal()">
+                                        <i class="fas fa-key"></i> Đổi Mật Khẩu
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Chỉnh Sửa Thông Tin</h3>
+                <button class="modal-close" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <div class="form-group">
+                        <label for="edit-fullname">Họ và tên <span class="required">*</span></label>
+                        <input type="text" id="edit-fullname" name="full_name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-email">Email <span class="required">*</span></label>
+                        <input type="email" id="edit-email" name="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-phone">Số điện thoại</label>
+                        <input type="tel" id="edit-phone" name="phone" class="form-control">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i> Hủy
+                </button>
+                <button type="button" class="btn btn-primary" onclick="saveProfile()">
+                    <i class="fas fa-save"></i> Lưu Thay Đổi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal-overlay" id="changePasswordModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fas fa-key"></i> Đổi Mật Khẩu</h3>
+                <button class="modal-close" onclick="closeChangePasswordModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    <div class="form-group">
+                        <label for="new-password">Mật khẩu mới <span class="required">*</span></label>
+                        <input type="password" id="new-password" name="new_password" class="form-control" required>
+                        <small>Mật khẩu phải có ít nhất 6 ký tự</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-password">Xác nhận mật khẩu <span class="required">*</span></label>
+                        <input type="password" id="confirm-password" name="confirm_password" class="form-control" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeChangePasswordModal()">
+                    <i class="fas fa-times"></i> Hủy
+                </button>
+                <button type="button" class="btn btn-warning" onclick="changePassword()">
+                    <i class="fas fa-key"></i> Đổi Mật Khẩu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Message -->
+    <div id="statusMessage" class="status-message"></div>
+
+    <script src="js/loading-overlay.js"></script>
+    <script src="js/permissions.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+
+</html>
+

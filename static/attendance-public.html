@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điểm danh sinh viên - Nhận diện khuôn mặt</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* Camera Section */
+        .camera-section {
+            position: relative;
+        }
+
+        .camera-status {
+            display: none;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .camera-controls label {
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .camera-controls select {
+            padding: 8px 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            background: white;
+            color: #333;
+            transition: all 0.3s;
+        }
+
+        .camera-controls select:hover {
+            border-color: #764ba2;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .camera-controls select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .camera-wrapper {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #ipCameraStream {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        .student-overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(39, 174, 96, 0.95);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .student-overlay.show {
+            display: flex;
+        }
+
+        /* Student Info Section */
+        .info-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .student-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .student-info.empty {
+            flex-direction: column;
+            color: #999;
+        }
+
+        .student-info.empty i {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .student-details {
+            width: 100%;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 16px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row i {
+            width: 30px;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .detail-row strong {
+            min-width: 120px;
+            color: #555;
+        }
+
+        .detail-row span {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Attendance List */
+        .attendance-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .attendance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .attendance-header h3 {
+            color: #667eea;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .count-badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+            transition: background 0.3s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        td {
+            padding: 15px;
+            color: #333;
+        }
+
+        .time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* Card Layout for Mobile */
+        .attendance-card-container {
+            display: none;
+        }
+
+        .attendance-card-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .card-stt {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .card-image-small {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        .card-label {
+            font-weight: 600;
+            color: #667eea;
+            min-width: 80px;
+        }
+
+        .card-value {
+            color: #333;
+            text-align: right;
+            flex: 1;
+            margin-left: 10px;
+            word-break: break-word;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .camera-wrapper {
+                height: 350px;
+            }
+
+            .info-section h3 {
+                margin-bottom: 10px;
+                font-size: 16px;
+            }
+
+            .card{
+                padding: 12px;
+            }
+
+            .student-info {
+                min-height: auto;
+                height: auto;
+                padding: 0px;
+                margin-top: 4px;
+                font-size: 14px;
+            }
+
+            /* Responsive Table */
+            .table-wrapper {
+                max-height: 250px;
+                overflow-x: auto;
+                overflow-y: auto;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 8px 6px;
+            }
+
+            .attendance-section {
+                padding: 12px;
+            }
+
+            .attendance-header {
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+                justify-content: space-between;
+            }
+
+            .count-badge {
+                align-self: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+                margin: 0;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+
+            .header {
+                padding: 5px 0;
+                margin-bottom: 8px;
+            }
+
+            .header h1 {
+                font-size: 16px;
+                margin-bottom: 2px;
+            }
+
+            .header .subtitle {
+                font-size: 11px;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-bottom: 10px;
+            }
+
+            .card {
+                padding: 8px;
+                border-radius: 8px;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+                margin-bottom: 0;
+            }
+
+            .camera-section {
+                margin: 0;
+                padding: 5px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .camera-wrapper {
+                height: 380px;
+                border-radius: 10px;
+                margin: 0;
+                padding: 0;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .camera-controls {
+                display: flex;
+                gap: 8px;
+                margin-bottom: 5px;
+                flex-wrap: wrap;
+                align-items: center;
+                padding: 6px;
+                background: rgba(255,255,255,0.95);
+                border-radius: 6px;
+            }
+
+            .camera-controls label {
+                color: #333;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+            .camera-controls select {
+                padding: 6px 8px;
+                font-size: 12px;
+                border: 1px solid #667eea;
+                border-radius: 6px;
+            }
+
+            .camera-status {
+                display: none;
+            }
+
+            /* Show info sections on mobile */
+            .info-section {
+                display: block;
+                padding: 6px;
+            }
+
+            .info-section h3 {
+                font-size: 12px;
+                margin-bottom: 4px;
+                font-weight: 600;
+            }
+
+            .student-info {
+                font-size: 12px;
+                line-height: 1.3;
+            }
+
+            .attendance-section {
+                display: block;
+                padding: 6px;
+            }
+
+            .attendance-header {
+                flex-direction: row;
+                align-items: center;
+                gap: 8px;
+                justify-content: space-between;
+            }
+
+            .attendance-header h3 {
+                font-size: 12px;
+                margin: 0;
+            }
+
+            .count-badge {
+                padding: 4px 12px;
+                font-size: 12px;
+            }
+
+            /* Show table with smaller font */
+            #attendanceTable {
+                display: table;
+                font-size: 12px;
+            }
+
+            .table-wrapper {
+                display: block;
+                max-height: 200px;
+                overflow-y: auto;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            th, td {
+                padding: 6px 4px;
+            }
+
+            .attendance-card-container {
+                display: none;
+            }
+
+            .student-overlay {
+                bottom: 60px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-camera"></i> ĐIỂM DANH SINH VIÊN - NHẬN DIỆN KHUÔN MẶT</h1>
+            <p class="subtitle" id="currentDateTime"></p>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Camera Section -->
+            <div class="card camera-section">
+                <div class="camera-controls">
+                    <label for="cameraSelect">
+                        <i class="fas fa-video"></i> Chọn camera:
+                    </label>
+                    <select id="cameraSelect">
+                        <option value="">Đang tải danh sách camera...</option>
+                    </select>
+                </div>
+                <div class="camera-status" id="cameraStatus">
+                    <i class="fas fa-circle"></i>
+                    <span id="cameraStatusText">Đang khởi động camera...</span>
+                </div>
+                <div class="camera-wrapper">
+                    <video id="video" autoplay muted></video>
+                    <img id="ipCameraStream" style="display: none;" />
+                    <canvas id="canvas"></canvas>
+                    <div class="student-overlay" id="studentOverlay">
+                        <i class="fas fa-user-check"></i>
+                        <span id="overlayName"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Info Section -->
+            <div class="card info-section">
+                <h3><i class="fas fa-user"></i> Thông tin sinh viên</h3>
+                <div class="student-info empty" id="studentInfo">
+                    <i class="fas fa-user-slash"></i>
+                    <p>Chưa có sinh viên được nhận diện</p>
+                    <small>Hệ thống đang chờ nhận diện khuôn mặt</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance List -->
+        <div class="attendance-section">
+            <div class="attendance-header">
+                <h3><i class="fas fa-list-check"></i> Danh sách điểm danh</h3>
+                <span class="count-badge" id="attendanceCount">0</span>
+            </div>
+            <div class="table-wrapper">
+                <table id="attendanceTable">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã SV</th>
+                            <th>Họ tên</th>
+                            <th>Lớp</th>
+                            <th>Thời gian</th>
+                            <th>Ảnh điểm danh</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #999;">
+                                <i class="fas fa-user-check"></i> Chưa có sinh viên điểm danh
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="attendanceCardContainer" class="attendance-card-container"></div>
+        </div>
+    </div>
+
+    <script src="js/attendance-public.js"></script>
+</body>
+</html>
+

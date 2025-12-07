@@ -1,0 +1,9 @@
+.datasets/
+.vercel
+venv/
+.idea
+face_recognition/*
+face_alignment/*
+face_tracking/*
+face_detection/*
+error.log

@@ -1,0 +1,99 @@
+<!-- Student Management Section -->
+<div class="student-section" id="student-section">
+    <div class="actions-bar">
+        <div class="filters-container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Tìm kiếm sinh viên..." id="student-search">
+            </div>
+            <div class="class-filter">
+                <select id="class-filter" onchange="filterByClass()">
+                    <option value="">Tất cả lớp</option>
+                </select>
+            </div>
+            <div class="training-filter">
+                <select id="training-filter" onchange="filterByTraining()">
+                    <option value="">Tất cả</option>
+                    <option value="1">Đã training</option>
+                    <option value="0">Chưa training</option>
+                </select>
+            </div>
+        </div>
+        <div class="action-buttons">
+            <button type="button" class="btn btn-primary" onclick="openStudentManagement()">
+                <i class="fas fa-plus"></i> Thêm sinh viên
+            </button>
+            <button type="button" class="btn btn-warning" onclick="openTrainingModal()">
+                <i class="fas fa-brain"></i> Training tất cả sinh viên
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>Danh sách sinh viên</h2>
+            <div class="student-count">
+                Tổng: <span id="student-count">0</span> sinh viên
+            </div>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table" id="students-table">
+                <thead>
+                    <tr>
+                        <th>Mã SV</th>
+                        <th>Họ tên</th>
+                        <th>Lớp</th>
+                        <th>Ảnh</th>
+                        <th>Đã Training</th>
+                        <th>Training</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="students-tbody">
+                    <tr>
+                        <td colspan="7" class="loading-message">
+                            <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-container" id="pagination-container" style="display: none;">
+            <div class="pagination-info">
+                <span id="pagination-info-text">Hiển thị 1-10 của 100 sinh viên</span>
+            </div>
+            <div class="pagination-controls">
+                <div class="page-size-selector">
+                    <label for="page-size">Hiển thị:</label>
+                    <select id="page-size" onchange="changePageSize()">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    <span>mục/trang</span>
+                </div>
+                <div class="pagination-buttons">
+                    <button id="first-page" onclick="goToPage(1)" disabled>
+                        <i class="fas fa-angle-double-left"></i>
+                    </button>
+                    <button id="prev-page" onclick="goToPrevPage()" disabled>
+                        <i class="fas fa-angle-left"></i>
+                    </button>
+                    <div class="page-numbers" id="page-numbers">
+                        <!-- Page numbers will be generated here -->
+                    </div>
+                    <button id="next-page" onclick="goToNextPage()">
+                        <i class="fas fa-angle-right"></i>
+                    </button>
+                    <button id="last-page" onclick="goToLastPage()">
+                        <i class="fas fa-angle-double-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

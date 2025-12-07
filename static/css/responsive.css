@@ -1,0 +1,298 @@
+/* ===== RESPONSIVE DESIGN - GLOBAL STYLES ===== */
+
+/* Base responsive settings for all pages */
+
+/* Extra Large Screens (1920px+) */
+@media (min-width: 1920px) {
+    body {
+        font-size: 18px;
+    }
+    
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+}
+
+/* Large Screens (1200px - 1919px) */
+@media (min-width: 1200px) and (max-width: 1919px) {
+    body {
+        font-size: 16px;
+    }
+}
+
+/* Medium Screens / Tablets (768px - 1199px) */
+@media (max-width: 1199px) {
+    /* General adjustments */
+    body {
+        font-size: 15px;
+    }
+    
+    /* Tables */
+    table {
+        font-size: 0.9rem;
+    }
+    
+    /* Buttons */
+    button, .btn {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+    
+    /* Forms */
+    input, textarea, select {
+        font-size: 0.95rem;
+        padding: 8px 12px;
+    }
+    
+    /* Cards */
+    .card {
+        margin-bottom: 15px;
+    }
+    
+    /* Grid layouts */
+    .grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+/* Small Tablets / Large Phones (480px - 767px) */
+@media (max-width: 767px) {
+    /* General */
+    body {
+        font-size: 14px;
+        padding: 10px;
+    }
+    
+    /* Headings */
+    h1 {
+        font-size: 1.5rem;
+    }
+    
+    h2 {
+        font-size: 1.3rem;
+    }
+    
+    h3 {
+        font-size: 1.1rem;
+    }
+    
+    h4, h5, h6 {
+        font-size: 1rem;
+    }
+    
+    /* Paragraphs */
+    p {
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+    
+    /* Buttons */
+    button, .btn {
+        padding: 10px 15px;
+        font-size: 0.9rem;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    /* Forms */
+    input, textarea, select {
+        font-size: 0.9rem;
+        padding: 10px;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    /* Tables */
+    table {
+        font-size: 0.8rem;
+        overflow-x: auto;
+        display: block;
+    }
+    
+    /* Cards */
+    .card {
+        margin-bottom: 15px;
+        padding: 15px;
+    }
+    
+    /* Grid layouts */
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    /* Flex layouts */
+    .flex-row {
+        flex-direction: column;
+    }
+    
+    /* Modals */
+    .modal {
+        width: 95%;
+        max-height: 90vh;
+    }
+    
+    /* Navigation */
+    nav {
+        flex-direction: column;
+    }
+    
+    /* Sidebars */
+    .sidebar {
+        width: 100%;
+        position: fixed;
+        left: -100%;
+        top: 0;
+        height: 100vh;
+        z-index: 1000;
+        transition: left 0.3s ease;
+    }
+    
+    .sidebar.active {
+        left: 0;
+    }
+    
+    /* Main content */
+    .main-content {
+        margin-left: 0;
+        padding: 10px;
+    }
+    
+    /* Images */
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+    
+    /* Lists */
+    ul, ol {
+        padding-left: 20px;
+    }
+    
+    /* Spacing */
+    .mt-1 { margin-top: 5px; }
+    .mt-2 { margin-top: 10px; }
+    .mt-3 { margin-top: 15px; }
+    .mb-1 { margin-bottom: 5px; }
+    .mb-2 { margin-bottom: 10px; }
+    .mb-3 { margin-bottom: 15px; }
+    .p-1 { padding: 5px; }
+    .p-2 { padding: 10px; }
+    .p-3 { padding: 15px; }
+}
+
+/* Small Phones (320px - 479px) */
+@media (max-width: 479px) {
+    /* General */
+    body {
+        font-size: 13px;
+        padding: 5px;
+    }
+    
+    /* Headings */
+    h1 {
+        font-size: 1.3rem;
+    }
+    
+    h2 {
+        font-size: 1.1rem;
+    }
+    
+    h3 {
+        font-size: 1rem;
+    }
+    
+    h4, h5, h6 {
+        font-size: 0.9rem;
+    }
+    
+    /* Paragraphs */
+    p {
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+    
+    /* Buttons */
+    button, .btn {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        width: 100%;
+        margin-bottom: 8px;
+    }
+    
+    /* Forms */
+    input, textarea, select {
+        font-size: 0.85rem;
+        padding: 8px;
+        width: 100%;
+        margin-bottom: 8px;
+    }
+    
+    /* Tables */
+    table {
+        font-size: 0.75rem;
+    }
+    
+    /* Cards */
+    .card {
+        margin-bottom: 10px;
+        padding: 10px;
+    }
+    
+    /* Grid layouts */
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    /* Modals */
+    .modal {
+        width: 98%;
+        max-height: 95vh;
+    }
+    
+    /* Spacing */
+    .mt-1 { margin-top: 3px; }
+    .mt-2 { margin-top: 6px; }
+    .mt-3 { margin-top: 10px; }
+    .mb-1 { margin-bottom: 3px; }
+    .mb-2 { margin-bottom: 6px; }
+    .mb-3 { margin-bottom: 10px; }
+    .p-1 { padding: 3px; }
+    .p-2 { padding: 6px; }
+    .p-3 { padding: 10px; }
+}
+
+/* Landscape orientation adjustments */
+@media (max-height: 500px) and (orientation: landscape) {
+    body {
+        padding: 5px;
+    }
+    
+    h1 {
+        font-size: 1.2rem;
+    }
+    
+    button, .btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+}
+
+/* Print styles */
+@media print {
+    body {
+        background: white;
+        color: black;
+    }
+    
+    .no-print {
+        display: none;
+    }
+    
+    button, .btn {
+        display: none;
+    }
+}
+

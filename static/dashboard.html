@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HỆ THỐNG ĐIỂM DANH SINH VIÊN BẰNG NHẬN DIỆN KHUÔN MẶT</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Đang tải trang...</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Menu Container - Loaded from menu.html -->
+        <div id="menu-container"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1 id="page-title">Trang chủ</h1>
+                </div>
+                <div class="current-time">
+                    <div class="date" id="current-date"></div>
+                    <div class="time" id="current-time"></div>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div class="dashboard-section active" id="dashboard-section">
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="icon1">
+                            <i class="fas fa-chalkboard"></i>
+                        </div>
+                        <div class="title">Tổng số lớp</div>
+                        <div class="value" id="total-classes">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon2">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="title">Tổng số sinh viên</div>
+                        <div class="value" id="total-students">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon3">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="title">SV đã điểm danh</div>
+                        <div class="value" id="attended-today">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon4">
+                            <i class="fas fa-user-times"></i>
+                        </div>
+                        <div class="title">SV chưa điểm danh</div>
+                        <div class="value" id="not-attended-today">0</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Hoạt động gần đây</h2>
+                        <button class="btn btn-primary" onclick="refreshRecentActivity()">
+                            <i class="fas fa-sync-alt"></i> Làm mới
+                        </button>
+                    </div>
+                    <div class="recent-logs" id="recent-activity">
+                        <div class="loading-message">
+                            <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Management Section - Loaded from students.html -->
+            <div id="student-section-container"></div>
+
+            <!-- Check-in/Check-out Section -->
+            <div class="checkin-section" id="checkin-section">
+                <div class="attendance-header">
+                    <h2><i class="fas fa-user-check"></i> Điểm danh tự động</h2>
+                    <div class="header-controls">
+                        <button class="btn btn-warning" onclick="resetAttendance()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button class="btn btn-success" onclick="exportAttendance()">
+                            <i class="fas fa-file-export"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cấu hình thời gian -->
+                <div class="config-section">
+                    <label for="attendanceInterval">
+                        <i class="fas fa-clock"></i> Khoảng cách ghi nhận (giây):
+                    </label>
+                    <input type="number" id="attendanceInterval" value="120" min="30" max="600" class="form-control" style="width: 100px; display: inline-block;">
+                    <small style="color: #666; margin-left: 10px;">Thời gian chờ giữa 2 lần điểm danh cho cùng 1 sinh viên (mặc định 120 giây = 2 phút)</small>
+                </div>
+
+                <!-- Camera và thông tin sinh viên -->
+                <div class="recognition-container">
+                    <!-- Camera Section -->
+                    <div class="camera-section">
+                        <div class="camera-wrapper">
+                            <video id="recognitionVideo" autoplay muted></video>
+                            <canvas id="recognitionCanvas" style="display: none;"></canvas>
+                            <div class="camera-status-overlay">
+                                <span class="status-badge active">
+                                    <i class="fas fa-circle"></i> Camera đang hoạt động
+                                </span>
+                            </div>
+                            <!-- Overlay hiển thị tên sinh viên (nhiều người) -->
+                            <div id="studentNamesOverlay" class="student-names-overlay">
+                                <!-- Tên sinh viên sẽ được thêm động vào đây -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Student Info Section -->
+                    <div class="student-info-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-user"></i> Thông tin sinh viên</h3>
+                            </div>
+                            <div id="student-info-display" class="student-info-empty">
+                                <div class="empty-message">
+                                    <i class="fas fa-user-slash"></i>
+                                    <p>Chưa có sinh viên được nhận diện</p>
+                                    <small>Hệ thống đang chờ nhận diện khuôn mặt</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh sách điểm danh -->
+                <div class="attendance-table-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-list-check"></i> Danh sách điểm danh</h3>
+                            <span class="count-badge" id="attendedCount">0</span>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="attendance-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã SV</th>
+                                        <th>Họ tên</th>
+                                        <th>Lớp</th>
+                                        <th>Thời gian</th>
+                                        <th>Ảnh điểm danh</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceTableBody">
+                                    <tr>
+                                        <td colspan="6" class="loading-message">
+                                            <i class="fas fa-user-check"></i> Chưa có sinh viên điểm danh
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Access Logs Section - Loaded from access-logs.html -->
+            <div id="access-logs-section-container"></div>
+
+            <!-- Statistics Section - Loaded from reports.html -->
+            <div id="reports-section-container"></div>
+        </div>
+    </div>
+
+    <!-- Status Message -->
+    <div id="statusMessage" class="status-message"></div>
+
+    <!-- Access Success Message -->
+    <div id="accessSuccessMessage" class="access-success-message">
+        <i class="fas fa-check-circle"></i>
+        <div id="accessSuccessText">Đã ghi nhận vào KTX thành công!</div>
+    </div>
+
+    <!-- Student Modal -->
+    <div class="modal-overlay" id="studentModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modalTitle">Thêm sinh viên mới</h3>
+                <button class="modal-close" onclick="closeStudentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="studentForm">
+                    <input type="hidden" id="studentId" name="id">
+
+                    <!-- Thông tin sinh viên -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fas fa-user"></i>
+                            Thông tin sinh viên <span id="number_sv"></span>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentCode">
+                                    Mã sinh viên <span class="required-badge">Bắt buộc</span>
+                                </label>
+                                <input type="text" id="studentCode" name="student_code" class="form-control" required placeholder="VD: SV001">
+                            </div>
+                            <div class="form-group">
+                                <label for="fullName">
+                                    Họ và tên <span class="required-badge">Bắt buộc</span>
+                                </label>
+                                <input type="text" id="fullName" name="full_name" class="form-control" required placeholder="VD: Nguyễn Văn A">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="className">Lớp học</label>
+                                <select id="className" name="class_name" class="form-control">
+                                    <option value="">Chọn lớp học</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chụp ảnh khuôn mặt -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fas fa-camera"></i>
+                            Ảnh khuôn mặt
+                        </div>
+                        <div class="camera-section">
+                            <div class="camera-controls">
+                                <button type="button" class="btn btn-primary" id="startCameraBtn" onclick="startCamera()">
+                                    <i class="fas fa-camera"></i> Bật camera
+                                </button>
+                                <button type="button" class="btn btn-success" id="captureBtn" onclick="captureImage()" style="display: none;">
+                                    <i class="fas fa-camera-retro"></i> Chụp ảnh
+                                </button>
+                                <button type="button" class="btn btn-danger" id="stopCameraBtn" onclick="stopCamera()" style="display: none;">
+                                    <i class="fas fa-stop"></i> Tắt camera
+                                </button>
+                                <button type="button" class="btn btn-info" id="selectImageBtn" onclick="selectImages()">
+                                    <i class="fas fa-folder-open"></i> Chọn ảnh
+                                </button>
+                                <input type="file" id="imageFileInput" accept="image/*" multiple style="display: none;" onchange="handleImageFiles(event)">
+                            </div>
+                            <div class="camera-preview">
+                                <video id="cameraVideo" autoplay style="display: none; width: 100%; max-width: 400px; border-radius: 8px;"></video>
+                                <canvas id="captureCanvas" style="display: none;"></canvas>
+                            </div>
+                            <div class="captured-images" id="capturedImages">
+                                <!-- Ảnh đã chụp hoặc chọn sẽ hiển thị ở đây -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quản lý ảnh đã upload (chỉ hiển thị khi sửa) -->
+                    <div class="form-section" id="existingImagesSection" style="display: none;">
+                        <div class="form-section-title">
+                            <i class="fas fa-images"></i>
+                            Ảnh đã upload
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <button type="button" class="btn btn-info" onclick="selectImagesForManagement()">
+                                <i class="fas fa-folder-open"></i> Thêm ảnh từ máy tính
+                            </button>
+                            <input type="file" id="imageManagementFileInput" accept="image/*" multiple style="display: none;" onchange="handleImageManagementFiles(event)">
+                        </div>
+                        <div class="image-grid" id="imageGrid">
+                            <!-- Ảnh đã upload sẽ hiển thị ở đây -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeStudentModal()">
+                    <i class="fas fa-times"></i> Hủy
+                </button>
+                <button type="button" class="btn btn-primary" onclick="saveStudent()">
+                    <i class="fas fa-save"></i> Lưu
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Training Modal -->
+    <div class="modal-overlay" id="trainingModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fas fa-brain"></i> Training Dữ Liệu Khuôn Mặt</h3>
+                <button class="modal-close" onclick="closeTrainingModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: left; margin: 20px 0;">
+                    <p><strong>Bạn có chắc chắn muốn bắt đầu training dữ liệu khuôn mặt cho tất cả sinh viên?</strong></p>
+
+                    <div style="margin: 15px 0;">
+                        <h4><i class="fas fa-info-circle"></i> Quá trình training sẽ:</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>Xử lý tất cả ảnh trong thư mục datasets/new_persons</li>
+                            <li>Phát hiện và trích xuất đặc trưng khuôn mặt</li>
+                            <li>Cập nhật cơ sở dữ liệu nhận diện</li>
+                            <li>Di chuyển dữ liệu đã xử lý vào thư mục backup</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin: 15px 0;">
+                        <strong><i class="fas fa-exclamation-triangle"></i> Lưu ý:</strong>
+                        <br>• Quá trình có thể mất vài phút tùy thuộc vào số lượng ảnh cần xử lý
+                        <br>• Không tắt trình duyệt trong quá trình training
+                        <br>• Hệ thống sẽ tự động cập nhật sau khi hoàn thành
+                    </div>
+                </div>
+
+                <div id="trainingStatus" style="display: none; margin: 20px 0; padding: 15px; background: #e3f2fd; border-radius: 8px; text-align: center;">
+                    <i class="fas fa-spinner fa-spin" style="color: #1976d2; font-size: 1.5em;"></i>
+                    <div style="margin-top: 10px; color: #1976d2; font-weight: 600;">
+                        <span id="trainingStatusText">Đang khởi tạo training...</span>
+                    </div>
+                    <div style="margin-top: 5px; color: #666; font-size: 0.9em;">
+                        Vui lòng chờ trong giây lát...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelTrainingBtn" onclick="closeTrainingModal()">
+                    <i class="fas fa-times"></i> Hủy
+                </button>
+                <button type="button" class="btn btn-warning" id="confirmTrainingBtn" onclick="confirmTraining()" style="background: #ffc107; border-color: #ffc107; color: #212529; font-weight: 600;">
+                    <i class="fas fa-brain"></i> Bắt đầu Training Tất Cả
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Individual Training Modal -->
+    <div class="modal-overlay" id="individualTrainingModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fas fa-brain"></i> Training Sinh Viên</h3>
+                <button class="modal-close" onclick="closeIndividualTrainingModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="individualTrainingInfo" style="text-align: left; margin: 20px 0;">
+                    <!-- Thông tin sinh viên sẽ được load vào đây -->
+                </div>
+
+                <div style="margin: 15px 0;">
+                    <h4><i class="fas fa-info-circle"></i> Quá trình training sẽ:</h4>
+                    <ul style="margin-left: 20px;">
+                        <li>Xử lý ảnh của sinh viên này trong thư mục datasets/new_persons</li>
+                        <li>Phát hiện và trích xuất đặc trưng khuôn mặt</li>
+                        <li>Cập nhật cơ sở dữ liệu nhận diện</li>
+                        <li>Di chuyển dữ liệu đã xử lý vào thư mục backup</li>
+                    </ul>
+                </div>
+
+                <div style="background: #d1ecf1; padding: 15px; border-radius: 8px; border-left: 4px solid #17a2b8; margin: 15px 0;">
+                    <strong><i class="fas fa-info-circle"></i> Lưu ý:</strong>
+                    <br>• Quá trình training riêng lẻ thường nhanh hơn training tất cả
+                    <br>• Chỉ ảnh của sinh viên này sẽ được xử lý
+                    <br>• Hệ thống sẽ tự động cập nhật sau khi hoàn thành
+                </div>
+
+                <div id="individualTrainingStatus" style="display: none; margin: 20px 0; padding: 15px; background: #e3f2fd; border-radius: 8px; text-align: center;">
+                    <i class="fas fa-spinner fa-spin" style="color: #1976d2; font-size: 1.5em;"></i>
+                    <div style="margin-top: 10px; color: #1976d2; font-weight: 600;">
+                        <span id="individualTrainingStatusText">Đang khởi tạo training...</span>
+                    </div>
+                    <div style="margin-top: 5px; color: #666; font-size: 0.9em;">
+                        Vui lòng chờ trong giây lát...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelIndividualTrainingBtn" onclick="closeIndividualTrainingModal()">
+                    <i class="fas fa-times"></i> Hủy
+                </button>
+                <button type="button" class="btn btn-success" id="confirmIndividualTrainingBtn" onclick="confirmIndividualTraining()">
+                    <i class="fas fa-brain"></i> Bắt đầu Training
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Report Modal -->
+    <div class="modal-overlay" id="statisticsModal" style="display: none;">
+        <div class="modal-container" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-chart-bar"></i> Báo cáo thống kê điểm danh</h3>
+                <button class="modal-close" onclick="closeStatisticsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="statistics-filters" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="display: flex; gap: 15px; align-items: end; flex-wrap: wrap;">
+                        <div class="filter-group">
+                            <label for="stats-date-from">Từ ngày:</label>
+                            <input type="date" id="stats-date-from" class="form-control" style="width: 150px;">
+                        </div>
+                        <div class="filter-group">
+                            <label for="stats-date-to">Đến ngày:</label>
+                            <input type="date" id="stats-date-to" class="form-control" style="width: 150px;">
+                        </div>
+                        <div class="filter-group">
+                            <button class="btn btn-primary" onclick="generateStatistics()">
+                                <i class="fas fa-search"></i> Tìm kiếm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="statisticsContent">
+                    <div class="loading-message" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu thống kê...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" onclick="exportStatisticsToExcel()">
+                    <i class="fas fa-file-excel"></i> Xuất Excel
+                </button>
+                <button type="button" class="btn btn-info" onclick="printStatistics()">
+                    <i class="fas fa-print"></i> In báo cáo
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeStatisticsModal()">
+                    <i class="fas fa-times"></i> Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class Detail Modal -->
+    <div class="modal-overlay" id="classDetailModal" style="display: none;">
+        <div class="modal-container" style="max-width: 1200px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-users"></i> Chi tiết điểm danh lớp <span id="classDetailTitle"></span></h3>
+                <button class="modal-close" onclick="closeClassDetailModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="classDetailContent">
+                    <div class="loading-message" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" onclick="exportClassDetailToExcel()">
+                    <i class="fas fa-file-excel"></i> Xuất Excel
+                </button>
+                <button type="button" class="btn btn-info" onclick="printClassDetail()">
+                    <i class="fas fa-print"></i> In danh sách
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeClassDetailModal()">
+                    <i class="fas fa-times"></i> Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Library for Charts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- XLSX Library for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Load separate HTML sections in parallel
+        function loadSectionHTML(url, containerId) {
+            return fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById(containerId).innerHTML = html;
+                    // Execute scripts in loaded HTML
+                    const scripts = document.getElementById(containerId).querySelectorAll('script');
+                    scripts.forEach(script => {
+                        const newScript = document.createElement('script');
+                        newScript.textContent = script.textContent;
+                        document.body.appendChild(newScript);
+                    });
+                })
+                .catch(error => console.error(`Error loading ${url}:`, error));
+        }
+
+        // Hide loading overlay
+        function hideLoadingOverlay() {
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Load sections when DOM is ready - ALL IN PARALLEL
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load menu, students, access-logs, and reports in parallel
+            Promise.all([
+                loadSectionHTML('/static/menu.html', 'menu-container'),
+                loadSectionHTML('/static/students.html', 'student-section-container'),
+                loadSectionHTML('/static/access-logs.html', 'access-logs-section-container'),
+                loadSectionHTML('/static/reports.html', 'reports-section-container')
+            ])
+            .then(() => {
+                // Hide loading overlay after menu is loaded
+                hideLoadingOverlay();
+                console.log('All sections loaded successfully');
+            })
+            .catch(error => {
+                console.error('Error loading sections:', error);
+                // Hide overlay even if there's an error
+                hideLoadingOverlay();
+            });
+        });
+    </script>
+    <script src="js/permissions.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/auto-attendance.js"></script>
+</body>
+<script>
+    refreshRecentActivity();
+</script>
+</html>
